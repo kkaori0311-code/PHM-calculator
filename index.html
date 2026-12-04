@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>心臓移植PHM計算機</title>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#1976D2">
+
+<style>
+body{
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+margin:0;
+background:#f4f6f9;
+}
+
+.container{
+max-width:600px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:16px;
+border-radius:12px;
+margin-bottom:16px;
+box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+
+h1{
+text-align:center;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:6px;
+margin-bottom:12px;
+box-sizing:border-box;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:15px;
+background:#1976D2;
+color:white;
+border:none;
+border-radius:8px;
+font-size:18px;
+}
+
+.result{
+font-size:18px;
+margin:8px 0;
+}
+
+.badge{
+display:inline-block;
+padding:8px 14px;
+border-radius:999px;
+font-weight:bold;
+color:white;
+}
+
+.green{background:#2E7D32;}
+.red{background:#C62828;}
+.orange{background:#EF6C00;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>心臓移植PHM計算機</h1>
+
+<div class="card">
+
+<h3>ドナー</h3>
+
+<select id="dSex">
+<option value="male">男性</option>
+<option value="female">女性</option>
+</select>
+
+<input id="dAge" placeholder="年齢">
+<input id="dHeight" placeholder="身長(cm)">
+<input id="dWeight" placeholder="体重(kg)">
+
+</div>
+
+<div class="card">
+
+<h3>レシピエント</h3>
+
+<select id="rSex">
+<option value="male">男性</option>
+<option value="female">女性</option>
+</select>
+
+<input id="rAge" placeholder="年齢">
+<input id="rHeight" placeholder="身長(cm)">
+<input id="rWeight" placeholder="体重(kg)">
+
+</div>
+
+<button onclick="calculate()">
+PHMを計算
+</button>
+
+<div class="card">
+
+<h3>結果</h3>
+
+<div id="results"></div>
+
+</div>
+
+</div>
+
+<script>
+
+function phm(sex,age,height,weight){
+
+let h=height/100;
+
+let lvm;
+let rvm;
+
+if(sex==="male"){
+
+lvm=
+8.25*Math.pow(h,0.54)*
+Math.pow(weight,0.61);
+
+rvm=
+11.25*Math.pow(age,-0.32)*
+Math.pow(h,1.135)*
+Math.pow(weight,0.315);
+
+}else{
+
+lvm=
+6.82*Math.pow(h,0.54)*
+Math.pow(weight,0.61);
+
+rvm=
+10.59*Math.pow(age,-0.32)*
+Math.pow(h,1.135)*
+Math.pow(weight,0.315);
+
+}
+
+return lvm+rvm;
+
+}
+
+function calculate(){
+
+let donor=
+phm(
+dSex.value,
+Number(dAge.value),
+Number(dHeight.value),
+Number(dWeight.value)
+);
+
+let recipient=
+phm(
+rSex.value,
+Number(rAge.value),
+Number(rHeight.value),
+Number(rWeight.value)
+);
+
+let ratio=
+donor/recipient;
+
+let mismatch=
+((ratio-1)*100);
+
+let label="";
+let cls="";
+
+if(ratio<0.86){
+
+label="Undersized Donor";
+cls="red";
+
+}else if(ratio<=1.10){
+
+label="Optimal Match";
+cls="green";
+
+}else if(ratio<=1.30){
+
+label="Acceptable Match";
+cls="green";
+
+}else{
+
+label="Oversized Donor";
+cls="orange";
+}
+
+results.innerHTML=
+`
+<div class="result">
+ドナーPHM: ${donor.toFixed(1)}
+</div>
+
+<div class="result">
+レシピエントPHM: ${recipient.toFixed(1)}
+</div>
+
+<div class="result">
+PHM Ratio: <b>${ratio.toFixed(2)}</b>
+</div>
+
+<div class="result">
+Mismatch:
+${mismatch.toFixed(1)}%
+</div>
+
+<div class="badge ${cls}">
+${label}
+</div>
+`;
+
+}
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('service-worker.js');
+}
+
+</script>
+
+</body>
+</html>
